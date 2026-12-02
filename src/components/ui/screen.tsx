@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { haptics } from '@/lib/haptics';
 
 type ScreenProps = {
   title?: string;
@@ -14,6 +16,8 @@ type ScreenProps = {
   withTabBar?: boolean;
   /** Respeita a área segura do topo. Desative quando a tela já tem header nativo. */
   withTopInset?: boolean;
+  /** Ativa o "puxar para atualizar". O indicador some quando a promise termina. */
+  onRefresh?: () => Promise<unknown>;
 };
 
 export function Screen({
@@ -22,13 +26,38 @@ export function Screen({
   children,
   withTabBar = true,
   withTopInset = true,
+  onRefresh,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = async () => {
+    if (!onRefresh) return;
+    haptics.light();
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
     <ThemedView style={styles.container}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={theme.primary}
+              colors={[theme.primary]}
+              progressViewOffset={withTopInset ? insets.top : 0}
+            />
+          ) : undefined
+        }
         contentContainerStyle={[
           styles.content,
           {

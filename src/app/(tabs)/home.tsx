@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { AiSearchBar } from '@/components/ai-search-bar';
 import { JobCard } from '@/components/job-card';
@@ -9,14 +10,17 @@ import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Screen } from '@/components/ui/screen';
 import { SectionHeader } from '@/components/ui/section-header';
+import { JobListSkeleton } from '@/components/ui/skeleton';
 import { StateView } from '@/components/ui/state-view';
 import { SEARCH_SUGGESTIONS } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
 import { useResume } from '@/context/resume-context';
 import { useRecommendedJobs } from '@/hooks/use-jobs';
 import { useTheme } from '@/hooks/use-theme';
+import { staggeredEntering } from '@/lib/animations';
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -31,7 +35,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen>
+    <Screen onRefresh={() => recommended.refetch()}>
       <View style={styles.greeting}>
         <ThemedText themeColor="textSecondary">Olá! 👋</ThemedText>
         <ThemedText type="subtitle">Qual vaga você procura hoje?</ThemedText>
@@ -49,10 +53,10 @@ export default function HomeScreen() {
         </ScrollView>
       </View>
 
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
-        onPress={() => router.push('/resume')}
-        style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+        scaleTo={0.98}
+        onPress={() => router.push('/resume')}>
         <Card style={styles.atsCard}>
           {analysis ? (
             <ScoreRing score={analysis.score} size={72} />
@@ -79,7 +83,7 @@ export default function HomeScreen() {
             </ThemedText>
           </View>
         </Card>
-      </Pressable>
+      </PressableScale>
 
       <View style={styles.section}>
         <SectionHeader
@@ -88,7 +92,7 @@ export default function HomeScreen() {
           onActionPress={() => router.push('/jobs')}
         />
         {recommended.isPending ? (
-          <StateView loading title="Procurando vagas para você…" />
+          <JobListSkeleton label="Procurando vagas para você…" />
         ) : recommended.isError ? (
           <StateView
             title="Não foi possível carregar as recomendações"
@@ -96,7 +100,11 @@ export default function HomeScreen() {
             onAction={() => recommended.refetch()}
           />
         ) : (
-          recommended.data.map((job) => <JobCard key={job.id} job={job} />)
+          recommended.data.map((job, index) => (
+            <Animated.View key={job.id} entering={staggeredEntering(index)}>
+              <JobCard job={job} />
+            </Animated.View>
+          ))
         )}
       </View>
     </Screen>

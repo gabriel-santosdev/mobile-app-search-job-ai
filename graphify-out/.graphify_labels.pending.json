@@ -3,7 +3,7 @@
   "1": "resume.tsx",
   "2": "expo",
   "3": "animated-icon.tsx",
-  "4": "app-tabs.web.tsx",
+  "4": "resume-context.tsx",
   "5": "animated-icon.web.tsx",
   "6": "tsconfig.json",
   "7": "scripts",
@@ -12,10 +12,14 @@
   "10": "home.tsx",
   "11": "job.ts",
   "12": "package.json",
-  "13": "react",
-  "14": "AiSearchBarProps",
+  "13": "skeleton.tsx",
+  "14": "score-ring.tsx",
   "15": "expo-system-ui@~58.0.7",
   "16": "dependencies",
-  "17": "expo-web-browser@~58.1.0",
-  "18": "react-native-web@~0.21.4"
+  "17": "expo-constants@~58.0.16",
+  "18": "expo-font@~58.0.12",
+  "19": "expo-haptics",
+  "20": "expo-image",
+  "21": "expo-linking@~58.0.17",
+  "22": "react-native-safe-area-context"
 }

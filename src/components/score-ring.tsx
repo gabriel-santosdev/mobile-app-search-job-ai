@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { useCountUp } from '@/hooks/use-count-up';
 import { useTheme } from '@/hooks/use-theme';
 import { getScoreTone } from '@/utils/score';
 
@@ -12,6 +13,7 @@ type ScoreRingProps = {
 export function ScoreRing({ score, size = 96 }: ScoreRingProps) {
   const theme = useTheme();
   const tone = getScoreTone(score);
+  const displayed = useCountUp(score);
 
   return (
     <View
@@ -27,7 +29,7 @@ export function ScoreRing({ score, size = 96 }: ScoreRingProps) {
         },
       ]}>
       <ThemedText style={[styles.score, { fontSize: size * 0.32, lineHeight: size * 0.38 }]}>
-        {score}
+        {displayed}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
         de 100

@@ -1,26 +1,35 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { MatchBadge } from '@/components/match-badge';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { LEVEL_LABEL, WORK_MODE_LABEL } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
+import { jobKeys } from '@/hooks/use-jobs';
 import { useTheme } from '@/hooks/use-theme';
 import type { Job } from '@/types/job';
 import { formatSalary } from '@/utils/format';
 
 export function JobCard({ job }: { job: Job }) {
   const theme = useTheme();
+  const queryClient = useQueryClient();
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${job.title} na ${job.company}, ${job.match}% de compatibilidade`}
-      onPress={() => router.push({ pathname: '/job/[id]', params: { id: job.id } })}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+      scaleTo={0.98}
+      // Ao encostar o dedo, preenche o cache dos detalhes com os dados que o card já tem:
+      // a tela da vaga abre instantânea, sem estado de carregamento.
+      onPressIn={() =>
+        queryClient.prefetchQuery({ queryKey: jobKeys.detail(job.id), queryFn: () => job })
+      }
+      onPress={() => router.push({ pathname: '/job/[id]', params: { id: job.id } })}>
       <Card>
         <View style={styles.top}>
           <ThemedView type="primaryMuted" style={styles.logo}>
@@ -67,7 +76,7 @@ export function JobCard({ job }: { job: Job }) {
           </ThemedText>
         </View>
       </Card>
-    </Pressable>
+    </PressableScale>
   );
 }
 

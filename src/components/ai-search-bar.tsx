@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -38,9 +39,10 @@ export function AiSearchBar({
         accessibilityLabel="Buscar vagas com IA"
         style={[styles.input, { color: theme.text }]}
       />
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Buscar"
+        scaleTo={0.88}
         onPress={onSubmit}
         disabled={!canSubmit}
         style={[styles.submit, { backgroundColor: theme.primary, opacity: canSubmit ? 1 : 0.4 }]}>
@@ -49,7 +51,7 @@ export function AiSearchBar({
           size={16}
           color={theme.onPrimary}
         />
-      </Pressable>
+      </PressableScale>
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Alert, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { MatchBadge } from '@/components/match-badge';
 import { ThemedText } from '@/components/themed-text';
@@ -15,6 +16,7 @@ import { LEVEL_LABEL, WORK_MODE_LABEL } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
 import { useJob } from '@/hooks/use-jobs';
 import { useTheme } from '@/hooks/use-theme';
+import { staggeredEntering } from '@/lib/animations';
 import { formatSalary } from '@/utils/format';
 
 export default function JobDetailsScreen() {
@@ -45,7 +47,7 @@ export default function JobDetailsScreen() {
 
   return (
     <Screen withTabBar={false} withTopInset={false}>
-      <View style={styles.header}>
+      <Animated.View entering={staggeredEntering(0)} style={styles.header}>
         <ThemedView type="primaryMuted" style={styles.logo}>
           <ThemedText type="subtitle" themeColor="primary">
             {job.company.charAt(0)}
@@ -70,9 +72,9 @@ export default function JobDetailsScreen() {
           Publicada {job.postedAt}
         </ThemedText>
         <MatchBadge match={job.match} />
-      </View>
+      </Animated.View>
 
-      <View style={styles.section}>
+      <Animated.View entering={staggeredEntering(1)} style={styles.section}>
         <SectionHeader title="Por que combina com você" />
         <Card style={styles.matchCard}>
           <ThemedText type="small" themeColor="textSecondary">
@@ -96,14 +98,14 @@ export default function JobDetailsScreen() {
             </>
           )}
         </Card>
-      </View>
+      </Animated.View>
 
-      <View style={styles.section}>
+      <Animated.View entering={staggeredEntering(2)} style={styles.section}>
         <SectionHeader title="Sobre a vaga" />
         <ThemedText themeColor="textSecondary">{job.description}</ThemedText>
-      </View>
+      </Animated.View>
 
-      <View style={styles.section}>
+      <Animated.View entering={staggeredEntering(3)} style={styles.section}>
         <SectionHeader title="Requisitos" />
         {job.requirements.map((requirement) => (
           <View key={requirement} style={styles.requirement}>
@@ -115,9 +117,9 @@ export default function JobDetailsScreen() {
             <ThemedText style={styles.requirementText}>{requirement}</ThemedText>
           </View>
         ))}
-      </View>
+      </Animated.View>
 
-      <View style={styles.actions}>
+      <Animated.View entering={staggeredEntering(4)} style={styles.actions}>
         <Button
           title="Candidatar-se"
           onPress={() => Alert.alert('Em breve', 'A candidatura pelo app ainda está em desenvolvimento.')}
@@ -128,7 +130,7 @@ export default function JobDetailsScreen() {
           icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
           onPress={() => Alert.alert('Em breve', 'A IA vai sugerir ajustes no seu CV para esta vaga.')}
         />
-      </View>
+      </Animated.View>
     </Screen>
   );
 }

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AiSearchBar } from '@/components/ai-search-bar';
 import { JobCard } from '@/components/job-card';
@@ -9,11 +10,13 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
+import { JobListSkeleton } from '@/components/ui/skeleton';
 import { StateView } from '@/components/ui/state-view';
 import { LEVEL_LABEL, WORK_MODE_LABEL } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
 import { useJobSearch } from '@/hooks/use-jobs';
 import { useTheme } from '@/hooks/use-theme';
+import { listExiting, listLayout, staggeredEntering } from '@/lib/animations';
 import type { SearchFilters, WorkMode } from '@/types/job';
 import { formatMoney } from '@/utils/format';
 
@@ -50,7 +53,10 @@ export default function JobsScreen() {
   const understood = data && query.trim() ? describeFilters(data.filters) : [];
 
   return (
-    <Screen title="Vagas" subtitle="Ordenadas pela compatibilidade com seu perfil">
+    <Screen
+      title="Vagas"
+      subtitle="Ordenadas pela compatibilidade com seu perfil"
+      onRefresh={() => refetch()}>
       <View style={styles.filters}>
         <AiSearchBar value={input} onChangeText={setInput} onSubmit={() => setQuery(input)} />
         <ScrollView
@@ -70,23 +76,25 @@ export default function JobsScreen() {
       </View>
 
       {understood.length > 0 && (
-        <Card style={styles.understood}>
-          <View style={styles.understoodHeader}>
-            <Icon
-              name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
-              size={16}
-              color={theme.primary}
-            />
-            <ThemedText type="smallBold">A IA entendeu</ThemedText>
-          </View>
-          <ThemedText type="small" themeColor="textSecondary">
-            {understood.join(' · ')}
-          </ThemedText>
-        </Card>
+        <Animated.View entering={FadeIn.duration(250)} exiting={listExiting} layout={listLayout}>
+          <Card style={styles.understood}>
+            <View style={styles.understoodHeader}>
+              <Icon
+                name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+                size={16}
+                color={theme.primary}
+              />
+              <ThemedText type="smallBold">A IA entendeu</ThemedText>
+            </View>
+            <ThemedText type="small" themeColor="textSecondary">
+              {understood.join(' · ')}
+            </ThemedText>
+          </Card>
+        </Animated.View>
       )}
 
       {isPending ? (
-        <StateView loading title="Buscando vagas…" />
+        <JobListSkeleton label="Buscando vagas…" />
       ) : isError ? (
         <StateView
           title="Não foi possível carregar as vagas"
@@ -104,8 +112,14 @@ export default function JobsScreen() {
           </View>
 
           <View style={styles.list}>
-            {data.jobs.map((job) => (
-              <JobCard key={job.id} job={job} />
+            {data.jobs.map((job, index) => (
+              <Animated.View
+                key={job.id}
+                entering={staggeredEntering(index)}
+                exiting={listExiting}
+                layout={listLayout}>
+                <JobCard job={job} />
+              </Animated.View>
             ))}
             {data.jobs.length === 0 && (
               <StateView

@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { ActivityIndicator, StyleSheet, type PressableProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -34,13 +35,11 @@ export function Button({
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor, opacity: isDisabled ? 0.6 : pressed ? 0.85 : 1 },
-      ]}
+      style={[styles.button, { backgroundColor, opacity: isDisabled ? 0.6 : 1 }]}
       {...props}>
       {loading ? (
         <ActivityIndicator color={textColor} />
@@ -50,7 +49,7 @@ export function Button({
       <ThemedText type="smallBold" style={[styles.label, { color: textColor }]}>
         {title}
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   );
 }
 

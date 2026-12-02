@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { PressableScale } from '@/components/ui/pressable-scale';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -14,23 +15,24 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
   const theme = useTheme();
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
       disabled={!onPress}
-      style={({ pressed }) => [
+      scaleTo={0.93}
+      haptic="selection"
+      style={[
         styles.chip,
         {
           backgroundColor: selected ? theme.primary : theme.backgroundElement,
           borderColor: selected ? theme.primary : theme.border,
-          opacity: pressed ? 0.8 : 1,
         },
       ]}>
       <ThemedText type="small" style={{ color: selected ? theme.onPrimary : theme.text }}>
         {label}
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
