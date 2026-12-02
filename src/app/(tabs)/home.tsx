@@ -11,17 +11,18 @@ import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { SectionHeader } from '@/components/ui/section-header';
+import { StateView } from '@/components/ui/state-view';
+import { SEARCH_SUGGESTIONS } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
 import { useResume } from '@/context/resume-context';
-import { MOCK_JOBS, SEARCH_SUGGESTIONS } from '@/data/jobs';
+import { useRecommendedJobs } from '@/hooks/use-jobs';
 import { useTheme } from '@/hooks/use-theme';
-
-const RECOMMENDED_JOBS = [...MOCK_JOBS].sort((a, b) => b.match - a.match).slice(0, 3);
 
 export default function HomeScreen() {
   const theme = useTheme();
   const { analysis } = useResume();
   const [query, setQuery] = useState('');
+  const recommended = useRecommendedJobs();
 
   const search = (text: string) => {
     const q = text.trim();
@@ -86,9 +87,17 @@ export default function HomeScreen() {
           actionLabel="Ver todas"
           onActionPress={() => router.push('/jobs')}
         />
-        {RECOMMENDED_JOBS.map((job) => (
-          <JobCard key={job.id} job={job} />
-        ))}
+        {recommended.isPending ? (
+          <StateView loading title="Procurando vagas para você…" />
+        ) : recommended.isError ? (
+          <StateView
+            title="Não foi possível carregar as recomendações"
+            actionLabel="Tentar novamente"
+            onAction={() => recommended.refetch()}
+          />
+        ) : (
+          recommended.data.map((job) => <JobCard key={job.id} job={job} />)
+        )}
       </View>
     </Screen>
   );

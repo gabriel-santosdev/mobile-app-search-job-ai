@@ -10,24 +10,35 @@ import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { SectionHeader } from '@/components/ui/section-header';
+import { StateView } from '@/components/ui/state-view';
+import { LEVEL_LABEL, WORK_MODE_LABEL } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
-import { WORK_MODE_LABEL, getJobById } from '@/data/jobs';
+import { useJob } from '@/hooks/use-jobs';
 import { useTheme } from '@/hooks/use-theme';
+import { formatSalary } from '@/utils/format';
 
 export default function JobDetailsScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const job = getJobById(id);
+  const { data: job, isPending, isError, refetch } = useJob(id);
 
-  if (!job) {
+  if (isPending || isError || !job) {
     return (
       <Screen withTabBar={false} withTopInset={false}>
-        <Card style={styles.notFound}>
-          <ThemedText type="smallBold">Vaga não encontrada</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            Ela pode ter sido encerrada pela empresa.
-          </ThemedText>
-        </Card>
+        {isPending ? (
+          <StateView loading title="Carregando vaga…" />
+        ) : isError ? (
+          <StateView
+            title="Não foi possível carregar a vaga"
+            actionLabel="Tentar novamente"
+            onAction={() => refetch()}
+          />
+        ) : (
+          <StateView
+            title="Vaga não encontrada"
+            description="Ela pode ter sido encerrada pela empresa."
+          />
+        )}
       </Screen>
     );
   }
@@ -51,10 +62,13 @@ export default function JobDetailsScreen() {
             color={theme.textSecondary}
           />
           <ThemedText type="small" themeColor="textSecondary">
-            {job.location} · {WORK_MODE_LABEL[job.workMode]} · {job.postedAt}
+            {job.location} · {WORK_MODE_LABEL[job.workMode]} · {LEVEL_LABEL[job.level]}
           </ThemedText>
         </View>
-        {job.salary && <ThemedText type="smallBold">{job.salary}</ThemedText>}
+        {job.salary && <ThemedText type="smallBold">{formatSalary(job.salary)}</ThemedText>}
+        <ThemedText type="small" themeColor="textSecondary">
+          Publicada {job.postedAt}
+        </ThemedText>
         <MatchBadge match={job.match} />
       </View>
 
@@ -120,10 +134,6 @@ export default function JobDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  notFound: {
-    alignItems: 'center',
-    paddingVertical: Spacing.five,
-  },
   header: {
     gap: Spacing.two,
   },

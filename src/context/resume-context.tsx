@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-import { MOCK_ATS_ANALYSIS } from '@/data/jobs';
+import { analyzeResume } from '@/services/resume-service';
 import type { AtsAnalysis, ResumeFile } from '@/types/job';
 
-type ResumeStatus = 'idle' | 'analyzing' | 'done';
+type ResumeStatus = 'idle' | 'analyzing' | 'done' | 'error';
 
 type ResumeContextValue = {
   file: ResumeFile | null;
@@ -24,10 +24,12 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
     setFile(picked);
     setAnalysis(null);
     setStatus('analyzing');
-    // TODO: enviar o arquivo para a API de IA e receber a análise ATS real.
-    await new Promise((resolve) => setTimeout(resolve, 1800));
-    setAnalysis(MOCK_ATS_ANALYSIS);
-    setStatus('done');
+    try {
+      setAnalysis(await analyzeResume(picked));
+      setStatus('done');
+    } catch {
+      setStatus('error');
+    }
   }, []);
 
   const clear = useCallback(() => {

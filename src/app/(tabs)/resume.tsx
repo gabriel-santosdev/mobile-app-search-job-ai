@@ -10,10 +10,12 @@ import { Chip } from '@/components/ui/chip';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { SectionHeader } from '@/components/ui/section-header';
+import { StateView } from '@/components/ui/state-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useResume } from '@/context/resume-context';
 import { useTheme } from '@/hooks/use-theme';
 import type { AtsCheckStatus } from '@/types/job';
+import { formatFileSize } from '@/utils/format';
 import { getScoreTone } from '@/utils/score';
 
 const ACCEPTED_TYPES = [
@@ -36,12 +38,6 @@ const CHECK_STATUS: Record<AtsCheckStatus, { icon: IconName; color: ThemeColor }
     color: 'danger',
   },
 };
-
-function formatSize(bytes?: number) {
-  if (!bytes) return '';
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export default function ResumeScreen() {
   const theme = useTheme();
@@ -107,7 +103,7 @@ export default function ResumeScreen() {
               {file.name}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {formatSize(file.size)}
+              {formatFileSize(file.size)}
             </ThemedText>
           </View>
         </Card>
@@ -121,6 +117,15 @@ export default function ResumeScreen() {
             Estamos verificando formatação, seções e palavras-chave.
           </ThemedText>
         </Card>
+      )}
+
+      {status === 'error' && (
+        <StateView
+          title="Não foi possível analisar o currículo"
+          description="Tente novamente em alguns instantes."
+          actionLabel="Tentar novamente"
+          onAction={() => file && analyze(file)}
+        />
       )}
 
       {status === 'done' && analysis && (

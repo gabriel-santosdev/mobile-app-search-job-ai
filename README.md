@@ -21,7 +21,8 @@ Abra o app **Expo Go** no celular e escaneie o QR code. Se o celular não encont
   - `job/[id].tsx`: detalhes da vaga
 - `src/components/`: componentes reutilizáveis (`ui/` tem os componentes básicos)
 - `src/context/`: estado compartilhado (currículo e análise ATS)
-- `src/data/`: dados de exemplo enquanto não há API
+- `src/services/`: "API" do app. Hoje é simulada (`services/mock/`): troque o corpo das funções por chamadas reais e as telas continuam iguais
+- `src/hooks/use-jobs.ts`: hooks de dados com TanStack Query (cache, carregamento e erro)
 - `src/constants/theme.ts`: cores e espaçamentos
 
 ## Comandos

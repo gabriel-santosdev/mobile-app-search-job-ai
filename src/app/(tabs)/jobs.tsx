@@ -1,32 +1,36 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AiSearchBar } from '@/components/ai-search-bar';
 import { JobCard } from '@/components/job-card';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
+import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
+import { StateView } from '@/components/ui/state-view';
+import { LEVEL_LABEL, WORK_MODE_LABEL } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
-import { MOCK_JOBS, WORK_MODE_LABEL } from '@/data/jobs';
-import type { Job, WorkMode } from '@/types/job';
+import { useJobSearch } from '@/hooks/use-jobs';
+import { useTheme } from '@/hooks/use-theme';
+import type { SearchFilters, WorkMode } from '@/types/job';
+import { formatMoney } from '@/utils/format';
 
 const WORK_MODES = Object.keys(WORK_MODE_LABEL) as WorkMode[];
 
-// Busca simples por palavras enquanto a busca semântica com IA não está ligada a uma API.
-function matchesQuery(job: Job, query: string) {
-  const words = query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((word) => word.length > 2);
-  if (words.length === 0) return true;
-
-  const haystack = [job.title, job.company, job.location, ...job.tags].join(' ').toLowerCase();
-  return words.some((word) => haystack.includes(word));
+/** Transforma os filtros entendidos pela IA em rótulos para exibir. */
+function describeFilters(filters: SearchFilters) {
+  const labels: string[] = [];
+  if (filters.workMode) labels.push(WORK_MODE_LABEL[filters.workMode]);
+  if (filters.level) labels.push(LEVEL_LABEL[filters.level]);
+  if (filters.location) labels.push(filters.location);
+  if (filters.minSalary) labels.push(`a partir de ${formatMoney(filters.minSalary)}`);
+  return [...labels, ...filters.keywords.map((keyword) => `“${keyword}”`)];
 }
 
 export default function JobsScreen() {
+  const theme = useTheme();
   const params = useLocalSearchParams<{ q?: string }>();
   const [input, setInput] = useState(params.q ?? '');
   const [query, setQuery] = useState(params.q ?? '');
@@ -42,13 +46,8 @@ export default function JobsScreen() {
     }
   }
 
-  const jobs = useMemo(
-    () =>
-      MOCK_JOBS.filter((job) => matchesQuery(job, query))
-        .filter((job) => !workMode || job.workMode === workMode)
-        .sort((a, b) => b.match - a.match),
-    [query, workMode],
-  );
+  const { data, isPending, isError, isFetching, refetch } = useJobSearch(query.trim(), workMode);
+  const understood = data && query.trim() ? describeFilters(data.filters) : [];
 
   return (
     <Screen title="Vagas" subtitle="Ordenadas pela compatibilidade com seu perfil">
@@ -70,24 +69,53 @@ export default function JobsScreen() {
         </ScrollView>
       </View>
 
-      <ThemedText type="small" themeColor="textSecondary">
-        {jobs.length} {jobs.length === 1 ? 'vaga encontrada' : 'vagas encontradas'}
-        {query.trim() ? ` para “${query.trim()}”` : ''}
-      </ThemedText>
+      {understood.length > 0 && (
+        <Card style={styles.understood}>
+          <View style={styles.understoodHeader}>
+            <Icon
+              name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+              size={16}
+              color={theme.primary}
+            />
+            <ThemedText type="smallBold">A IA entendeu</ThemedText>
+          </View>
+          <ThemedText type="small" themeColor="textSecondary">
+            {understood.join(' · ')}
+          </ThemedText>
+        </Card>
+      )}
 
-      <View style={styles.list}>
-        {jobs.map((job) => (
-          <JobCard key={job.id} job={job} />
-        ))}
-        {jobs.length === 0 && (
-          <Card style={styles.empty}>
-            <ThemedText type="smallBold">Nenhuma vaga encontrada</ThemedText>
+      {isPending ? (
+        <StateView loading title="Buscando vagas…" />
+      ) : isError ? (
+        <StateView
+          title="Não foi possível carregar as vagas"
+          description="Verifique sua conexão e tente de novo."
+          actionLabel="Tentar novamente"
+          onAction={() => refetch()}
+        />
+      ) : (
+        <>
+          <View style={styles.countRow}>
             <ThemedText type="small" themeColor="textSecondary">
-              Tente descrever a vaga de outro jeito ou remova os filtros.
+              {data.jobs.length} {data.jobs.length === 1 ? 'vaga encontrada' : 'vagas encontradas'}
             </ThemedText>
-          </Card>
-        )}
-      </View>
+            {isFetching && <ActivityIndicator size="small" color={theme.primary} />}
+          </View>
+
+          <View style={styles.list}>
+            {data.jobs.map((job) => (
+              <JobCard key={job.id} job={job} />
+            ))}
+            {data.jobs.length === 0 && (
+              <StateView
+                title="Nenhuma vaga encontrada"
+                description="Tente descrever a vaga de outro jeito ou remova os filtros."
+              />
+            )}
+          </View>
+        </>
+      )}
     </Screen>
   );
 }
@@ -99,11 +127,20 @@ const styles = StyleSheet.create({
   chips: {
     gap: Spacing.two,
   },
+  understood: {
+    gap: Spacing.one,
+  },
+  understoodHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
   list: {
     gap: Spacing.three,
-  },
-  empty: {
-    alignItems: 'center',
-    paddingVertical: Spacing.four,
   },
 });

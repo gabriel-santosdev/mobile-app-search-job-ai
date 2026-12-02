@@ -30,15 +30,15 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796246501.455752,
-    "seen": 1796246608.275185,
-    "ast_hash": "b7af66cd66bee1d70f0b827532771a0e",
+    "mtime": 1796247244.771299,
+    "seen": 1796247542.4752514,
+    "ast_hash": "9edaf2fce219832ee029fefba2eea56f",
     "semantic_hash": ""
   },
   "src/app/_layout.tsx": {
-    "mtime": 1796245163.4349387,
-    "seen": 1796245603.2896733,
-    "ast_hash": "d1eb26e2665e6fcb8ecad76e84f09f92",
+    "mtime": 1796247354.0933373,
+    "seen": 1796247542.4752514,
+    "ast_hash": "c4eb266fcb2c4daf30cb898e5e4998ee",
     "semantic_hash": ""
   },
   "src/app/index.tsx": {
@@ -198,15 +198,15 @@
     "semantic_hash": ""
   },
   "src/app/(tabs)/home.tsx": {
-    "mtime": 1796245212.147032,
-    "seen": 1796245603.2896733,
-    "ast_hash": "5e2c091a625b4237c80472515375092d",
+    "mtime": 1796247387.9608104,
+    "seen": 1796247542.4752514,
+    "ast_hash": "a34292530b0d190cc61d8061a4699d56",
     "semantic_hash": ""
   },
   "src/app/(tabs)/jobs.tsx": {
-    "mtime": 1796245461.255509,
-    "seen": 1796245603.2896733,
-    "ast_hash": "90054d1fbd3c828f2e7f505dec17129f",
+    "mtime": 1796247373.0984313,
+    "seen": 1796247542.4752514,
+    "ast_hash": "92de580c5e31a02d2de82385917f373e",
     "semantic_hash": ""
   },
   "src/app/(tabs)/profile.tsx": {
@@ -216,15 +216,15 @@
     "semantic_hash": ""
   },
   "src/app/(tabs)/resume.tsx": {
-    "mtime": 1796245263.1785355,
-    "seen": 1796245603.2896733,
-    "ast_hash": "8f881b5817e59b20f503eb385fcbb65a",
+    "mtime": 1796247387.9788096,
+    "seen": 1796247542.4752514,
+    "ast_hash": "037a0fcc541ab9e5d9cfcbc5cfffdb28",
     "semantic_hash": ""
   },
   "src/app/job/[id].tsx": {
-    "mtime": 1796245263.4568386,
-    "seen": 1796245603.2896733,
-    "ast_hash": "fd4b119d5e41506242b7da5cce6067c9",
+    "mtime": 1796247400.5174909,
+    "seen": 1796247542.4752514,
+    "ast_hash": "de5fa65076b248565ca4ba332aeb3fcb",
     "semantic_hash": ""
   },
   "src/components/ai-search-bar.tsx": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "src/components/job-card.tsx": {
-    "mtime": 1796245140.9963596,
-    "seen": 1796245603.2896733,
-    "ast_hash": "531342eb70c52d32dce50013d21d61e1",
+    "mtime": 1796247400.5174909,
+    "seen": 1796247542.4752514,
+    "ast_hash": "ee87c35d4216dfb62406a9780d2d08a4",
     "semantic_hash": ""
   },
   "src/components/match-badge.tsx": {
@@ -288,21 +288,15 @@
     "semantic_hash": ""
   },
   "src/context/resume-context.tsx": {
-    "mtime": 1796245084.8287046,
-    "seen": 1796245603.2896733,
-    "ast_hash": "e2eeb981ce02da4948c2237d0ec555af",
-    "semantic_hash": ""
-  },
-  "src/data/jobs.ts": {
-    "mtime": 1796245076.4868214,
-    "seen": 1796245603.2896733,
-    "ast_hash": "0831d02bd65bf805003e0db25f3903a3",
+    "mtime": 1796247347.7452457,
+    "seen": 1796247542.4752514,
+    "ast_hash": "cdb04e464b40f9b34f883d67cb9ad0b8",
     "semantic_hash": ""
   },
   "src/types/job.ts": {
-    "mtime": 1796245076.3630042,
-    "seen": 1796245603.2896733,
-    "ast_hash": "9c87427ff951759e2859cde588489245",
+    "mtime": 1796247253.013067,
+    "seen": 1796247542.4752514,
+    "ast_hash": "b123d78f954cb855e14e65febc3052b6",
     "semantic_hash": ""
   },
   "src/utils/score.ts": {
@@ -311,10 +305,70 @@
     "ast_hash": "b422bebe90644d2572b98aaf9c5078f0",
     "semantic_hash": ""
   },
+  "src/components/ui/state-view.tsx": {
+    "mtime": 1796247335.7473981,
+    "seen": 1796247542.4752514,
+    "ast_hash": "26b798156a9dca9b177c524ee3cc216b",
+    "semantic_hash": ""
+  },
+  "src/constants/jobs.ts": {
+    "mtime": 1796247261.7348328,
+    "seen": 1796247542.4752514,
+    "ast_hash": "a0a144f061b21ced191dc855e5555e47",
+    "semantic_hash": ""
+  },
+  "src/hooks/use-jobs.ts": {
+    "mtime": 1796247335.5477982,
+    "seen": 1796247542.4752514,
+    "ast_hash": "f9d437fdf1f504643006dabb8a01c2f0",
+    "semantic_hash": ""
+  },
+  "src/lib/query-client.ts": {
+    "mtime": 1796247335.6476593,
+    "seen": 1796247542.4752514,
+    "ast_hash": "865abf76963277cf235c9e9a5a5445c4",
+    "semantic_hash": ""
+  },
+  "src/services/jobs-service.ts": {
+    "mtime": 1796247449.5165899,
+    "seen": 1796247542.4752514,
+    "ast_hash": "cf1ff07f12c2fd6f1ea7e97e1d7ecab6",
+    "semantic_hash": ""
+  },
+  "src/services/mock/jobs-data.ts": {
+    "mtime": 1796247285.0996585,
+    "seen": 1796247542.4752514,
+    "ast_hash": "9c09f7a3d8b2710004cd87a980216203",
+    "semantic_hash": ""
+  },
+  "src/services/mock/latency.ts": {
+    "mtime": 1796247301.1055317,
+    "seen": 1796247542.4752514,
+    "ast_hash": "a81c2d8b0c2c969c09a942495844c727",
+    "semantic_hash": ""
+  },
+  "src/services/mock/search-parser.ts": {
+    "mtime": 1796247449.6491969,
+    "seen": 1796247542.4752514,
+    "ast_hash": "9c2915c718ed531c909990c8d3c243d9",
+    "semantic_hash": ""
+  },
+  "src/services/resume-service.ts": {
+    "mtime": 1796247322.9287643,
+    "seen": 1796247542.4752514,
+    "ast_hash": "de2939c24444a78f86f31f6b5b45a0cb",
+    "semantic_hash": ""
+  },
+  "src/utils/format.ts": {
+    "mtime": 1796247261.8345199,
+    "seen": 1796247542.4752514,
+    "ast_hash": "9dd654155a931746683687ca5861cf88",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1796245405.7332187,
-    "seen": 1796245603.2896733,
-    "ast_hash": "f14fd861b1a7d9b4fa099ecc7f5abc24",
+    "mtime": 1796247244.765834,
+    "seen": 1796247542.4752514,
+    "ast_hash": "5b1fd93fe45a1840009ff0d2cfd65eb1",
     "semantic_hash": ""
   }
 }

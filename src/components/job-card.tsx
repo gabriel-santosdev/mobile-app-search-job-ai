@@ -6,10 +6,11 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
+import { LEVEL_LABEL, WORK_MODE_LABEL } from '@/constants/jobs';
 import { Spacing } from '@/constants/theme';
-import { WORK_MODE_LABEL } from '@/data/jobs';
 import { useTheme } from '@/hooks/use-theme';
 import type { Job } from '@/types/job';
+import { formatSalary } from '@/utils/format';
 
 export function JobCard({ job }: { job: Job }) {
   const theme = useTheme();
@@ -49,13 +50,13 @@ export function JobCard({ job }: { job: Job }) {
             color={theme.textSecondary}
           />
           <ThemedText type="small" themeColor="textSecondary">
-            {job.location} · {WORK_MODE_LABEL[job.workMode]}
+            {job.location} · {WORK_MODE_LABEL[job.workMode]} · {LEVEL_LABEL[job.level]}
           </ThemedText>
         </View>
 
         {job.salary && (
           <ThemedText type="small" style={styles.salary}>
-            {job.salary}
+            {formatSalary(job.salary)}
           </ThemedText>
         )}
 
