@@ -1,0 +1,168 @@
+import { useLocalSearchParams } from 'expo-router';
+import { Alert, StyleSheet, View } from 'react-native';
+
+import { MatchBadge } from '@/components/match-badge';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Chip } from '@/components/ui/chip';
+import { Icon } from '@/components/ui/icon';
+import { Screen } from '@/components/ui/screen';
+import { SectionHeader } from '@/components/ui/section-header';
+import { Spacing } from '@/constants/theme';
+import { WORK_MODE_LABEL, getJobById } from '@/data/jobs';
+import { useTheme } from '@/hooks/use-theme';
+
+export default function JobDetailsScreen() {
+  const theme = useTheme();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const job = getJobById(id);
+
+  if (!job) {
+    return (
+      <Screen withTabBar={false} withTopInset={false}>
+        <Card style={styles.notFound}>
+          <ThemedText type="smallBold">Vaga não encontrada</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Ela pode ter sido encerrada pela empresa.
+          </ThemedText>
+        </Card>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen withTabBar={false} withTopInset={false}>
+      <View style={styles.header}>
+        <ThemedView type="primaryMuted" style={styles.logo}>
+          <ThemedText type="subtitle" themeColor="primary">
+            {job.company.charAt(0)}
+          </ThemedText>
+        </ThemedView>
+        <ThemedText type="subtitle" style={styles.title}>
+          {job.title}
+        </ThemedText>
+        <ThemedText themeColor="textSecondary">{job.company}</ThemedText>
+        <View style={styles.meta}>
+          <Icon
+            name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }}
+            size={14}
+            color={theme.textSecondary}
+          />
+          <ThemedText type="small" themeColor="textSecondary">
+            {job.location} · {WORK_MODE_LABEL[job.workMode]} · {job.postedAt}
+          </ThemedText>
+        </View>
+        {job.salary && <ThemedText type="smallBold">{job.salary}</ThemedText>}
+        <MatchBadge match={job.match} />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Por que combina com você" />
+        <Card style={styles.matchCard}>
+          <ThemedText type="small" themeColor="textSecondary">
+            Já estão no seu CV
+          </ThemedText>
+          <View style={styles.wrap}>
+            {job.matchedKeywords.map((keyword) => (
+              <Chip key={keyword} label={keyword} selected />
+            ))}
+          </View>
+          {job.missingKeywords.length > 0 && (
+            <>
+              <ThemedText type="small" themeColor="textSecondary">
+                Faltam no seu CV
+              </ThemedText>
+              <View style={styles.wrap}>
+                {job.missingKeywords.map((keyword) => (
+                  <Chip key={keyword} label={keyword} />
+                ))}
+              </View>
+            </>
+          )}
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Sobre a vaga" />
+        <ThemedText themeColor="textSecondary">{job.description}</ThemedText>
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Requisitos" />
+        {job.requirements.map((requirement) => (
+          <View key={requirement} style={styles.requirement}>
+            <Icon
+              name={{ ios: 'checkmark', android: 'check', web: 'check' }}
+              size={16}
+              color={theme.primary}
+            />
+            <ThemedText style={styles.requirementText}>{requirement}</ThemedText>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.actions}>
+        <Button
+          title="Candidatar-se"
+          onPress={() => Alert.alert('Em breve', 'A candidatura pelo app ainda está em desenvolvimento.')}
+        />
+        <Button
+          title="Adaptar meu CV para esta vaga"
+          variant="secondary"
+          icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+          onPress={() => Alert.alert('Em breve', 'A IA vai sugerir ajustes no seu CV para esta vaga.')}
+        />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  notFound: {
+    alignItems: 'center',
+    paddingVertical: Spacing.five,
+  },
+  header: {
+    gap: Spacing.two,
+  },
+  logo: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 26,
+    lineHeight: 32,
+  },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  section: {
+    gap: Spacing.two,
+  },
+  matchCard: {
+    gap: Spacing.two,
+  },
+  wrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  requirement: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  requirementText: {
+    flex: 1,
+  },
+  actions: {
+    gap: Spacing.two,
+  },
+});
