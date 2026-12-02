@@ -1,5 +1,7 @@
 # JOBai
 
+![Telas do JOBai: boas-vindas, início, busca de vagas, detalhes da vaga e análise ATS do currículo](docs/screenshots/jobai-readme.png)
+
 App mobile de busca de vagas com IA. Você descreve a vaga em linguagem natural, o app entende os filtros, mostra as vagas por compatibilidade com o seu perfil e avalia seu currículo como um sistema ATS faria.
 
 > **Projeto de estudo, mock-first.** Ainda não há backend: a "IA" e a "API" são simuladas localmente em [`src/services/mock/`](src/services/mock/), com latência artificial para as telas exibirem os estados de carregamento. A camada de serviços já tem a forma de uma API real. Veja [Trocando o mock por uma API real](#trocando-o-mock-por-uma-api-real).
